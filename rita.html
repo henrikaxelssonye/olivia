@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lär dig rita Hello Kitty!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffe0f0, #fff0f5, #ffe8f8);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bow { text-align: center; font-size: 50px; animation: bounce 2s ease-in-out infinite; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 { text-align: center; color: #e75480; font-size: 1.8em; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #f4a0c0; margin-bottom: 25px; }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Stegvisare */
+        .step-display {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            border: 3px solid #ffb6c1;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .step-counter {
+            color: #f4a0c0;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .step-title {
+            color: #e75480;
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .step-desc {
+            color: #999;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .drawing-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .drawing-area svg {
+            max-width: 350px;
+            width: 100%;
+            filter: drop-shadow(0 4px 12px rgba(255, 182, 193, 0.3));
+        }
+
+        /* Nytt streck animeras */
+        .new-line {
+            animation: drawIn 1s ease forwards;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+
+        @keyframes drawIn {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .new-fill {
+            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Progress dots */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffe0f0;
+            border: 2px solid #ffb6c1;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .dot.done { background: #ff69b4; border-color: #ff1493; }
+        .dot.current { background: #ff1493; border-color: #ff1493; transform: scale(1.3); }
+
+        /* Navigeringsknappar */
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 14px 35px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .nav-btn.secondary {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            color: #e75480;
+            border: 2px solid #ffb6c1;
+        }
+
+        /* Tips-ruta */
+        .tip-box {
+            background: #fff8fb;
+            border: 2px dashed #ffb6c1;
+            border-radius: 15px;
+            padding: 12px 18px;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        .tip-box span {
+            color: #e75480;
+            font-weight: 600;
+        }
+
+        .tip-box p {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 4px;
+        }
+
+        /* Klart-skärm */
+        .done-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .done-emoji { font-size: 70px; margin-bottom: 10px; animation: pop 0.6s ease; }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .done-title { color: #e75480; font-size: 1.6em; font-weight: 700; margin-bottom: 10px; }
+        .done-desc { color: #999; margin-bottom: 20px; }
+
+        .links {
+            text-align: center;
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .links a {
+            color: #f4a0c0;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .links a:hover { color: #e75480; }
+
+        .heart {
+            position: fixed;
+            animation: float-up 1.5s ease-out forwards;
+            pointer-events: none;
+            font-size: 20px;
+            z-index: 200;
+        }
+
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-200px) scale(0.5); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bow">🎀</div>
+    <h1>Lär dig rita Hello Kitty!</h1>
+    <p class="subtitle">Följ stegen och rita med!</p>
+
+    <div class="container">
+        <div class="step-display" id="stepDisplay">
+            <div class="step-counter" id="stepCounter"></div>
+            <div class="step-title" id="stepTitle"></div>
+            <div class="step-desc" id="stepDesc"></div>
+            <div class="drawing-area" id="drawingArea"></div>
+            <div class="tip-box" id="tipBox">
+                <span>💡 Tips:</span>
+                <p id="tipText"></p>
+            </div>
+        </div>
+
+        <div class="progress-dots" id="progressDots"></div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn secondary" id="prevBtn" onclick="prevStep()">← Föregående</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Nästa steg →</button>
+        </div>
+
+        <!-- Klart -->
+        <div class="done-screen" id="doneScreen">
+            <div class="done-emoji">🎉🐱🎀</div>
+            <div class="done-title">Fantastiskt! Du kan rita Hello Kitty!</div>
+            <div class="done-desc">Nu kan du öva på egen hand. Ju mer du ritar, desto bättre blir det!</div>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="restart()">🔄 Börja om</button>
+                <button class="nav-btn secondary" onclick="window.location.href='farglagg.html'">🖌️ Färglägg Hello Kitty</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="links">
+        <a href="index.html">🎀 Quizet</a>
+        <a href="skapa.html">🎨 Skapa Hello Kitty</a>
+        <a href="memory.html">🃏 Memory</a>
+        <a href="farglagg.html">🖌️ Färgläggning</a>
+        <a href="recept.html">👩‍🍳 Recept</a>
+    </div>
+
+    <script>
+        const steps = [
+            {
+                title: "Rita huvudet",
+                desc: "Börja med en stor oval — lite bredare än den är hög. Det är Hello Kittys ansikte!",
+                tip: "Det behöver inte vara perfekt! En lite tillplattad cirkel funkar jättebra.",
+                svg: `
+                    <ellipse class="new-line" cx="200" cy="200" rx="130" ry="115" fill="none" stroke="#e75480" stroke-width="3"/>
+                    <!-- Hjälplinjer -->
+                    <line x1="200" y1="90" x2="200" y2="310" stroke="#ffb6c1" stroke-width="1" stroke-dasharray="5,5" opacity="0.5"/>
+                    <line x1="75" y1="200" x2="325" y2="200" stroke="#ffb6c1" stroke-width="1" stroke-dasharray="5,5" opacity="0.5"/>
+                `
+            },
+            {
+                title: "Lägg till öronen",
+                desc: "Rita två spetsiga trianglar högst upp på huvudet — ett på varje sida.",
+                tip: "Öronen ska sitta lite utåt och peka uppåt. Tänk kattöron!",
+                svg: `
+                    <ellipse cx="200" cy="200" rx="130" ry="115" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon class="new-line" points="95,130 65,40 145,95" fill="none" stroke="#e75480" stroke-width="3"/>
+                    <polygon class="new-line" points="305,130 335,40 255,95" fill="none" stroke="#e75480" stroke-width="3"/>
+                `
+            },
+            {
+                title: "Rita ögonen",
+                desc: "Rita två små ovala prickar i mitten av ansiktet, med lite mellanrum.",
+                tip: "Ögonen sitter ganska nära varandra. De ska vara helt ifyllda — inga pupiller!",
+                svg: `
+                    <ellipse cx="200" cy="200" rx="130" ry="115" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="95,130 65,40 145,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="305,130 335,40 255,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <ellipse class="new-fill" cx="170" cy="195" rx="10" ry="12" fill="#e75480"/>
+                    <ellipse class="new-fill" cx="230" cy="195" rx="10" ry="12" fill="#e75480"/>
+                `
+            },
+            {
+                title: "Rita näsan",
+                desc: "Rita en liten oval strax under och mellan ögonen. Det är hennes söta lilla näsa!",
+                tip: "Näsan är gul/orange på riktiga Hello Kitty. En liten liggande oval räcker.",
+                svg: `
+                    <ellipse cx="200" cy="200" rx="130" ry="115" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="95,130 65,40 145,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="305,130 335,40 255,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <ellipse cx="170" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="230" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse class="new-fill" cx="200" cy="220" rx="8" ry="6" fill="#e75480"/>
+                `
+            },
+            {
+                title: "Rita morrhåren",
+                desc: "Rita tre streck på varje sida om ansiktet — det är hennes morrhår!",
+                tip: "Tre streck på varje sida. De mellersta ska vara raka, de övre pekar lite uppåt och de undre lite nedåt.",
+                svg: `
+                    <ellipse cx="200" cy="200" rx="130" ry="115" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="95,130 65,40 145,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="305,130 335,40 255,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <ellipse cx="170" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="230" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="200" cy="220" rx="8" ry="6" fill="#f5c542"/>
+                    <!-- Vänster -->
+                    <line class="new-line" x1="55" y1="195" x2="130" y2="205" stroke="#e75480" stroke-width="2.5"/>
+                    <line class="new-line" x1="50" y1="215" x2="130" y2="215" stroke="#e75480" stroke-width="2.5"/>
+                    <line class="new-line" x1="55" y1="235" x2="130" y2="225" stroke="#e75480" stroke-width="2.5"/>
+                    <!-- Höger -->
+                    <line class="new-line" x1="345" y1="195" x2="270" y2="205" stroke="#e75480" stroke-width="2.5"/>
+                    <line class="new-line" x1="350" y1="215" x2="270" y2="215" stroke="#e75480" stroke-width="2.5"/>
+                    <line class="new-line" x1="345" y1="235" x2="270" y2="225" stroke="#e75480" stroke-width="2.5"/>
+                `
+            },
+            {
+                title: "Rita rosetten",
+                desc: "Rita en rosett vid högra örat — två ovala former med en cirkel i mitten!",
+                tip: "Rosetten är Hello Kittys signatur! Två ovaler som pekar utåt med en liten rund knapp i mitten.",
+                svg: `
+                    <ellipse cx="200" cy="200" rx="130" ry="115" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="95,130 65,40 145,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="305,130 335,40 255,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <ellipse cx="170" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="230" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="200" cy="220" rx="8" ry="6" fill="#f5c542"/>
+                    <line x1="55" y1="195" x2="130" y2="205" stroke="#333" stroke-width="2"/>
+                    <line x1="50" y1="215" x2="130" y2="215" stroke="#333" stroke-width="2"/>
+                    <line x1="55" y1="235" x2="130" y2="225" stroke="#333" stroke-width="2"/>
+                    <line x1="345" y1="195" x2="270" y2="205" stroke="#333" stroke-width="2"/>
+                    <line x1="350" y1="215" x2="270" y2="215" stroke="#333" stroke-width="2"/>
+                    <line x1="345" y1="235" x2="270" y2="225" stroke="#333" stroke-width="2"/>
+                    <!-- Rosett -->
+                    <ellipse class="new-line" cx="285" cy="75" rx="25" ry="16" fill="none" stroke="#e75480" stroke-width="3"/>
+                    <ellipse class="new-line" cx="335" cy="75" rx="25" ry="16" fill="none" stroke="#e75480" stroke-width="3"/>
+                    <circle class="new-line" cx="310" cy="75" r="9" fill="none" stroke="#e75480" stroke-width="3"/>
+                `
+            },
+            {
+                title: "Rita kroppen",
+                desc: "Rita en liten oval kropp under huvudet, med två små armar på sidorna.",
+                tip: "Kroppen är mycket mindre än huvudet! Och armarna är som små runda stubbar.",
+                svg: `
+                    <ellipse cx="200" cy="200" rx="130" ry="115" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="95,130 65,40 145,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <polygon points="305,130 335,40 255,95" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <ellipse cx="170" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="230" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="200" cy="220" rx="8" ry="6" fill="#f5c542"/>
+                    <line x1="55" y1="195" x2="130" y2="205" stroke="#333" stroke-width="2"/>
+                    <line x1="50" y1="215" x2="130" y2="215" stroke="#333" stroke-width="2"/>
+                    <line x1="55" y1="235" x2="130" y2="225" stroke="#333" stroke-width="2"/>
+                    <line x1="345" y1="195" x2="270" y2="205" stroke="#333" stroke-width="2"/>
+                    <line x1="350" y1="215" x2="270" y2="215" stroke="#333" stroke-width="2"/>
+                    <line x1="345" y1="235" x2="270" y2="225" stroke="#333" stroke-width="2"/>
+                    <ellipse cx="285" cy="75" rx="25" ry="16" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <ellipse cx="335" cy="75" rx="25" ry="16" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <circle cx="310" cy="75" r="9" fill="none" stroke="#ccc" stroke-width="2"/>
+                    <!-- Kropp -->
+                    <ellipse class="new-line" cx="200" cy="360" rx="70" ry="55" fill="none" stroke="#e75480" stroke-width="3"/>
+                    <!-- Armar -->
+                    <ellipse class="new-line" cx="135" cy="350" rx="22" ry="16" fill="none" stroke="#e75480" stroke-width="3" transform="rotate(-20,135,350)"/>
+                    <ellipse class="new-line" cx="265" cy="350" rx="22" ry="16" fill="none" stroke="#e75480" stroke-width="3" transform="rotate(20,265,350)"/>
+                `
+            },
+            {
+                title: "Färglägg!",
+                desc: "Nu är Hello Kitty klar! Fyll i rosetten med rött, näsan med gult, och resten vitt!",
+                tip: "Hello Kitty har ingen mun — det är meningen! Rosetten och näsan är det enda med färg.",
+                svg: `
+                    <!-- Kropp -->
+                    <ellipse cx="200" cy="360" rx="70" ry="55" fill="white" stroke="#333" stroke-width="2"/>
+                    <!-- Armar -->
+                    <ellipse cx="135" cy="350" rx="22" ry="16" fill="white" stroke="#333" stroke-width="2" transform="rotate(-20,135,350)"/>
+                    <ellipse cx="265" cy="350" rx="22" ry="16" fill="white" stroke="#333" stroke-width="2" transform="rotate(20,265,350)"/>
+                    <!-- Huvud -->
+                    <ellipse cx="200" cy="200" rx="130" ry="115" fill="white" stroke="#333" stroke-width="2"/>
+                    <!-- Öron -->
+                    <polygon points="95,130 65,40 145,95" fill="white" stroke="#333" stroke-width="2"/>
+                    <polygon points="305,130 335,40 255,95" fill="white" stroke="#333" stroke-width="2"/>
+                    <!-- Ögon -->
+                    <ellipse class="new-fill" cx="170" cy="195" rx="10" ry="12" fill="#333"/>
+                    <ellipse class="new-fill" cx="230" cy="195" rx="10" ry="12" fill="#333"/>
+                    <!-- Näsa -->
+                    <ellipse class="new-fill" cx="200" cy="220" rx="8" ry="6" fill="#f5c542"/>
+                    <!-- Morrhår -->
+                    <line x1="55" y1="195" x2="130" y2="205" stroke="#333" stroke-width="2"/>
+                    <line x1="50" y1="215" x2="130" y2="215" stroke="#333" stroke-width="2"/>
+                    <line x1="55" y1="235" x2="130" y2="225" stroke="#333" stroke-width="2"/>
+                    <line x1="345" y1="195" x2="270" y2="205" stroke="#333" stroke-width="2"/>
+                    <line x1="350" y1="215" x2="270" y2="215" stroke="#333" stroke-width="2"/>
+                    <line x1="345" y1="235" x2="270" y2="225" stroke="#333" stroke-width="2"/>
+                    <!-- Rosett -->
+                    <ellipse class="new-fill" cx="285" cy="75" rx="25" ry="16" fill="#ff1744" stroke="#333" stroke-width="2"/>
+                    <ellipse class="new-fill" cx="335" cy="75" rx="25" ry="16" fill="#ff1744" stroke="#333" stroke-width="2"/>
+                    <circle class="new-fill" cx="310" cy="75" r="9" fill="#ff1744" stroke="#333" stroke-width="2"/>
+                `
+            }
+        ];
+
+        let currentStep = 0;
+
+        function init() {
+            // Skapa prickar
+            const dots = document.getElementById('progressDots');
+            dots.innerHTML = '';
+            steps.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dot.onclick = () => goToStep(i);
+                dots.appendChild(dot);
+            });
+            goToStep(0);
+        }
+
+        function goToStep(index) {
+            currentStep = index;
+            const step = steps[currentStep];
+
+            document.getElementById('stepCounter').textContent = `Steg ${currentStep + 1} av ${steps.length}`;
+            document.getElementById('stepTitle').textContent = step.title;
+            document.getElementById('stepDesc').textContent = step.desc;
+            document.getElementById('tipText').textContent = step.tip;
+
+            document.getElementById('drawingArea').innerHTML = `
+                <svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="420" fill="#fff" rx="10"/>
+                    ${step.svg}
+                </svg>
+            `;
+
+            // Uppdatera prickar
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.className = 'dot';
+                if (i < currentStep) dot.classList.add('done');
+                if (i === currentStep) dot.classList.add('current');
+            });
+
+            // Knappar
+            document.getElementById('prevBtn').disabled = currentStep === 0;
+            document.getElementById('nextBtn').textContent =
+                currentStep === steps.length - 1 ? 'Klar! 🎉' : 'Nästa steg →';
+
+            // Visa/dölj
+            document.getElementById('stepDisplay').style.display = 'block';
+            document.getElementById('doneScreen').style.display = 'none';
+        }
+
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                goToStep(currentStep + 1);
+                spawnHearts();
+            } else {
+                showDone();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                goToStep(currentStep - 1);
+            }
+        }
+
+        function showDone() {
+            document.getElementById('stepDisplay').style.display = 'none';
+            document.getElementById('doneScreen').style.display = 'block';
+            document.querySelector('.progress-dots').style.display = 'none';
+            document.querySelector('.nav-buttons').style.display = 'none';
+
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => spawnHearts(), i * 200);
+            }
+        }
+
+        function restart() {
+            document.querySelector('.progress-dots').style.display = 'flex';
+            document.querySelector('.nav-buttons').style.display = 'flex';
+            goToStep(0);
+        }
+
+        function spawnHearts() {
+            const emojis = ['💗', '✨', '🎀', '⭐', '🩷', '🌸'];
+            for (let i = 0; i < 4; i++) {
+                const h = document.createElement('div');
+                h.className = 'heart';
+                h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                h.style.left = Math.random() * window.innerWidth + 'px';
+                h.style.top = (Math.random() * 0.4 + 0.3) * window.innerHeight + 'px';
+                h.style.fontSize = (Math.random() * 10 + 18) + 'px';
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 1500);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

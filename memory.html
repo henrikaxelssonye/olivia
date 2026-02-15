@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello Kitty Memory!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffe0f0, #fff0f5, #ffe8f8);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bow { text-align: center; font-size: 50px; animation: bounce 2s ease-in-out infinite; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 { text-align: center; color: #e75480; font-size: 1.8em; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #f4a0c0; margin-bottom: 20px; }
+
+        /* Spelinfo */
+        .game-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 20px;
+            padding: 12px 25px;
+            border: 2px solid #ffb6c1;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .info-label { color: #f4a0c0; font-size: 0.85em; font-weight: 600; }
+        .info-value { color: #e75480; font-size: 1.5em; font-weight: 700; }
+
+        /* Svårighetsgrad */
+        .difficulty {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .diff-btn {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            border: 2px solid #ffb6c1;
+            border-radius: 15px;
+            padding: 10px 22px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.95em;
+            color: #d63384;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .diff-btn:hover, .diff-btn.active {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border-color: #ff1493;
+        }
+
+        /* Spelplan */
+        .board {
+            display: grid;
+            gap: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .board.easy { grid-template-columns: repeat(4, 1fr); max-width: 440px; }
+        .board.medium { grid-template-columns: repeat(4, 1fr); max-width: 500px; }
+        .board.hard { grid-template-columns: repeat(6, 1fr); max-width: 600px; }
+
+        /* Kort */
+        .card {
+            aspect-ratio: 1;
+            perspective: 600px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            border-radius: 15px;
+        }
+
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            border: 3px solid #e91e7a;
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+        }
+
+        .card-front::after {
+            content: '🎀';
+            font-size: 2em;
+        }
+
+        .card-front:hover {
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.5);
+        }
+
+        .card-back {
+            background: white;
+            border: 3px solid #ffb6c1;
+            transform: rotateY(180deg);
+            font-size: 2.5em;
+            box-shadow: 0 4px 12px rgba(255, 182, 193, 0.3);
+        }
+
+        .card.matched .card-back {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            border-color: #69f0ae;
+            animation: matchPop 0.5s ease;
+        }
+
+        .card.matched .card-inner { transform: rotateY(180deg); }
+
+        @keyframes matchPop {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        /* Vinnarskärm */
+        .win-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 240, 245, 0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .win-overlay.show { display: flex; }
+
+        .win-box {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            border: 3px solid #ffb6c1;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+            animation: pop 0.6s ease;
+            max-width: 400px;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .win-emoji { font-size: 70px; margin-bottom: 15px; }
+        .win-title { color: #e75480; font-size: 1.8em; font-weight: 700; margin-bottom: 10px; }
+        .win-stats { color: #888; font-size: 1em; margin-bottom: 8px; }
+
+        .stars { font-size: 2em; margin: 15px 0; }
+        .star { color: #ddd; }
+        .star.filled { color: #ffd740; }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .play-again-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 20, 147, 0.4);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #f4a0c0;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover { color: #e75480; }
+
+        .heart {
+            position: fixed;
+            animation: float-up 2s ease-out forwards;
+            pointer-events: none;
+            font-size: 20px;
+            z-index: 200;
+        }
+
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-200px) scale(0.5); }
+        }
+
+        /* Timer animation */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .timer-warning { animation: pulse 0.5s ease infinite; color: #ff1744 !important; }
+    </style>
+</head>
+<body>
+    <div class="bow">🎀</div>
+    <h1>Hello Kitty Memory!</h1>
+    <p class="subtitle">Hitta alla par!</p>
+
+    <div class="difficulty">
+        <button class="diff-btn active" onclick="startGame('easy', this)">Lätt (8 kort)</button>
+        <button class="diff-btn" onclick="startGame('medium', this)">Mellan (12 kort)</button>
+        <button class="diff-btn" onclick="startGame('hard', this)">Svårt (18 kort)</button>
+    </div>
+
+    <div class="game-info">
+        <div class="info-box">
+            <div class="info-label">Försök</div>
+            <div class="info-value" id="moves">0</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">Par hittade</div>
+            <div class="info-value" id="pairs">0 / 4</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">Tid</div>
+            <div class="info-value" id="timer">0:00</div>
+        </div>
+    </div>
+
+    <div class="board easy" id="board"></div>
+
+    <!-- Vinnarskärm -->
+    <div class="win-overlay" id="winOverlay">
+        <div class="win-box">
+            <div class="win-emoji">🎉🎀🐱</div>
+            <div class="win-title">Du hittade alla!</div>
+            <div class="win-stats" id="winMoves"></div>
+            <div class="win-stats" id="winTime"></div>
+            <div class="stars" id="winStars"></div>
+            <button class="play-again-btn" onclick="restartGame()">Spela igen! 🎀</button>
+        </div>
+    </div>
+
+    <div style="text-align:center;margin-top:25px;display:flex;justify-content:center;gap:20px;flex-wrap:wrap;">
+        <a href="index.html" class="back-link" style="margin:0;">← Tillbaka till quizet</a>
+        <a href="skapa.html" class="back-link" style="margin:0;">🎨 Skapa Hello Kitty</a>
+        <a href="farglagg.html" class="back-link" style="margin:0;">🖌️ Färgläggning</a>
+        <a href="rita.html" class="back-link" style="margin:0;">✏️ Lär dig rita</a>
+        <a href="recept.html" class="back-link" style="margin:0;">👩‍🍳 Recept</a>
+    </div>
+
+    <script>
+        const allEmojis = [
+            { emoji: '🐱', name: 'Hello Kitty' },
+            { emoji: '🐰', name: 'My Melody' },
+            { emoji: '☁️', name: 'Cinnamoroll' },
+            { emoji: '🐶', name: 'Pompompurin' },
+            { emoji: '⭐', name: 'Stjärna' },
+            { emoji: '🎀', name: 'Rosett' },
+            { emoji: '🌸', name: 'Blomma' },
+            { emoji: '🧁', name: 'Cupcake' },
+            { emoji: '🍓', name: 'Jordgubbe' },
+        ];
+
+        let cards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let totalPairs = 4;
+        let moves = 0;
+        let gameStarted = false;
+        let timerInterval = null;
+        let seconds = 0;
+        let lockBoard = false;
+        let currentDifficulty = 'easy';
+
+        function getPairCount(difficulty) {
+            switch (difficulty) {
+                case 'easy': return 4;
+                case 'medium': return 6;
+                case 'hard': return 9;
+            }
+        }
+
+        function startGame(difficulty, btn) {
+            if (btn) {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            currentDifficulty = difficulty;
+            totalPairs = getPairCount(difficulty);
+            resetGame();
+        }
+
+        function resetGame() {
+            clearInterval(timerInterval);
+            seconds = 0;
+            moves = 0;
+            matchedPairs = 0;
+            gameStarted = false;
+            lockBoard = false;
+            flippedCards = [];
+
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('pairs').textContent = `0 / ${totalPairs}`;
+            document.getElementById('timer').textContent = '0:00';
+            document.getElementById('timer').classList.remove('timer-warning');
+            document.getElementById('winOverlay').classList.remove('show');
+
+            const board = document.getElementById('board');
+            board.className = `board ${currentDifficulty}`;
+
+            // Välj emojis och skapa par
+            const selectedEmojis = allEmojis.slice(0, totalPairs);
+            cards = [...selectedEmojis, ...selectedEmojis]
+                .sort(() => Math.random() - 0.5)
+                .map((item, index) => ({
+                    id: index,
+                    emoji: item.emoji,
+                    name: item.name,
+                    matched: false
+                }));
+
+            board.innerHTML = '';
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                cardEl.dataset.index = index;
+                cardEl.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front"></div>
+                        <div class="card-back">${card.emoji}</div>
+                    </div>
+                `;
+                cardEl.addEventListener('click', () => flipCard(index, cardEl));
+                board.appendChild(cardEl);
+            });
+        }
+
+        function flipCard(index, cardEl) {
+            if (lockBoard) return;
+            if (cards[index].matched) return;
+            if (flippedCards.length >= 2) return;
+            if (flippedCards.some(f => f.index === index)) return;
+
+            // Starta timer vid första klick
+            if (!gameStarted) {
+                gameStarted = true;
+                timerInterval = setInterval(updateTimer, 1000);
+            }
+
+            cardEl.classList.add('flipped');
+            flippedCards.push({ index, element: cardEl });
+
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('moves').textContent = moves;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            const [first, second] = flippedCards;
+            const isMatch = cards[first.index].emoji === cards[second.index].emoji;
+
+            if (isMatch) {
+                cards[first.index].matched = true;
+                cards[second.index].matched = true;
+                first.element.classList.add('matched');
+                second.element.classList.add('matched');
+                matchedPairs++;
+
+                document.getElementById('pairs').textContent = `${matchedPairs} / ${totalPairs}`;
+                spawnHearts(first.element);
+
+                flippedCards = [];
+
+                if (matchedPairs === totalPairs) {
+                    setTimeout(showWin, 600);
+                }
+            } else {
+                lockBoard = true;
+                setTimeout(() => {
+                    first.element.classList.remove('flipped');
+                    second.element.classList.remove('flipped');
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 800);
+            }
+        }
+
+        function updateTimer() {
+            seconds++;
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function showWin() {
+            clearInterval(timerInterval);
+            const overlay = document.getElementById('winOverlay');
+
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const timeStr = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+            document.getElementById('winMoves').textContent = `Du klarade det på ${moves} försök!`;
+            document.getElementById('winTime').textContent = `Tid: ${timeStr}`;
+
+            // Stjärnor baserat på prestation
+            const perfectMoves = totalPairs;
+            const goodMoves = totalPairs * 2;
+            let starCount = 1;
+            if (moves <= perfectMoves) starCount = 3;
+            else if (moves <= goodMoves) starCount = 2;
+
+            const starsEl = document.getElementById('winStars');
+            starsEl.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('span');
+                star.className = i < starCount ? 'star filled' : 'star';
+                star.textContent = '⭐';
+                starsEl.appendChild(star);
+            }
+
+            overlay.classList.add('show');
+
+            // Firande hjärtan
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => spawnCelebration(), i * 200);
+            }
+        }
+
+        function restartGame() {
+            resetGame();
+        }
+
+        function spawnHearts(element) {
+            const rect = element.getBoundingClientRect();
+            const emojis = ['💗', '💖', '🩷', '✨', '⭐'];
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                heart.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 40) + 'px';
+                heart.style.top = rect.top + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 2000);
+            }
+        }
+
+        function spawnCelebration() {
+            const emojis = ['💗', '💖', '🩷', '🎀', '✨', '⭐', '🌸', '🐱'];
+            for (let i = 0; i < 5; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                heart.style.left = Math.random() * window.innerWidth + 'px';
+                heart.style.top = (Math.random() * 0.5 + 0.3) * window.innerHeight + 'px';
+                heart.style.fontSize = (Math.random() * 15 + 20) + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 2000);
+            }
+        }
+
+        // Starta spelet
+        resetGame();
+    </script>
+</body>
+</html>

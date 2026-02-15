@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello Kitty Färgläggning!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffe0f0, #fff0f5, #ffe8f8);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .bow { text-align: center; font-size: 50px; animation: bounce 2s ease-in-out infinite; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 { text-align: center; color: #e75480; font-size: 1.8em; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #f4a0c0; margin-bottom: 20px; }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Målarduk */
+        .canvas-area {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            border: 3px solid #ffb6c1;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .canvas-area svg {
+            max-width: 450px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .canvas-area svg .colorable {
+            stroke: #333;
+            stroke-width: 2;
+            cursor: pointer;
+            transition: filter 0.15s;
+        }
+
+        .canvas-area svg .colorable:hover {
+            filter: brightness(0.92);
+        }
+
+        .canvas-area svg .outline {
+            stroke: #333;
+            stroke-width: 2;
+            fill: none;
+            pointer-events: none;
+        }
+
+        /* Verktygspanel */
+        .tools {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            border: 3px solid #ffb6c1;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            min-width: 200px;
+            max-width: 280px;
+        }
+
+        .tools h3 {
+            color: #e75480;
+            margin-bottom: 12px;
+            font-size: 1em;
+        }
+
+        .section { margin-bottom: 20px; }
+
+        /* Färgpalett */
+        .palette {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .color-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid #eee;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-btn:hover, .color-btn.active {
+            transform: scale(1.15);
+            border-color: #333;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+        }
+
+        .current-color {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: #fff0f5;
+            border-radius: 15px;
+        }
+
+        .current-swatch {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid #ffb6c1;
+        }
+
+        .current-label {
+            color: #e75480;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        /* Bildval */
+        .image-picker {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .image-btn {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            border: 2px solid #ffb6c1;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.9em;
+            color: #d63384;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .image-btn:hover, .image-btn.active {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border-color: #ff1493;
+        }
+
+        /* Knappar */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 12px 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.95em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            color: #e75480;
+            border: 2px solid #ffb6c1;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .links a {
+            color: #f4a0c0;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .links a:hover { color: #e75480; }
+
+        .heart {
+            position: fixed;
+            animation: float-up 1.5s ease-out forwards;
+            pointer-events: none;
+            font-size: 20px;
+            z-index: 200;
+        }
+
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-150px) scale(0.5); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bow">🎀</div>
+    <h1>Hello Kitty Färgläggning!</h1>
+    <p class="subtitle">Välj en färg och klicka för att måla!</p>
+
+    <div class="main-layout">
+        <div class="canvas-area" id="canvasArea">
+            <!-- SVG laddas av JS -->
+        </div>
+
+        <div class="tools">
+            <div class="current-color">
+                <div class="current-swatch" id="currentSwatch" style="background:#ff1744"></div>
+                <div class="current-label" id="currentLabel">Röd</div>
+            </div>
+
+            <div class="section">
+                <h3>🎨 Färger</h3>
+                <div class="palette" id="palette"></div>
+            </div>
+
+            <div class="section">
+                <h3>🖼️ Välj bild</h3>
+                <div class="image-picker">
+                    <button class="image-btn active" onclick="loadImage('kitty', this)">🐱 Hello Kitty</button>
+                    <button class="image-btn" onclick="loadImage('melody', this)">🐰 My Melody</button>
+                    <button class="image-btn" onclick="loadImage('cinnamoroll', this)">☁️ Cinnamoroll</button>
+                    <button class="image-btn" onclick="loadImage('cupcake', this)">🧁 Cupcake</button>
+                    <button class="image-btn" onclick="loadImage('star', this)">⭐ Stjärna</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>✨ Verktyg</h3>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="clearAll()">🗑️ Börja om</button>
+                    <button class="action-btn secondary" onclick="saveImage()">💾 Spara bild</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="links">
+        <a href="index.html">🎀 Quizet</a>
+        <a href="skapa.html">🎨 Skapa Hello Kitty</a>
+        <a href="memory.html">🃏 Memory</a>
+        <a href="rita.html">✏️ Lär dig rita</a>
+        <a href="recept.html">👩‍🍳 Recept</a>
+    </div>
+
+    <script>
+        const colors = [
+            { hex: '#ff1744', name: 'Röd' },
+            { hex: '#ff69b4', name: 'Rosa' },
+            { hex: '#ff1493', name: 'Cerise' },
+            { hex: '#e040fb', name: 'Lila' },
+            { hex: '#7c4dff', name: 'Violett' },
+            { hex: '#448aff', name: 'Blå' },
+            { hex: '#00bcd4', name: 'Turkos' },
+            { hex: '#69f0ae', name: 'Mint' },
+            { hex: '#4caf50', name: 'Grön' },
+            { hex: '#ffd740', name: 'Gul' },
+            { hex: '#ffab40', name: 'Orange' },
+            { hex: '#ff6e40', name: 'Korall' },
+            { hex: '#8d6e63', name: 'Brun' },
+            { hex: '#ffffff', name: 'Vit' },
+            { hex: '#90a4ae', name: 'Grå' },
+            { hex: '#333333', name: 'Svart' },
+        ];
+
+        let currentColor = '#ff1744';
+
+        // Bygg palett
+        const palette = document.getElementById('palette');
+        colors.forEach((c, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'color-btn' + (i === 0 ? ' active' : '');
+            btn.style.background = c.hex;
+            if (c.hex === '#ffffff') btn.style.borderColor = '#ccc';
+            btn.title = c.name;
+            btn.onclick = () => {
+                currentColor = c.hex;
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('currentSwatch').style.background = c.hex;
+                document.getElementById('currentLabel').textContent = c.name;
+            };
+            palette.appendChild(btn);
+        });
+
+        // SVG-bilder
+        const images = {
+            kitty: `
+                <svg viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Kropp -->
+                    <ellipse class="colorable" data-id="body" cx="200" cy="370" rx="90" ry="70" fill="white"/>
+                    <!-- Vänster arm -->
+                    <ellipse class="colorable" data-id="arm-l" cx="115" cy="360" rx="28" ry="20" fill="white" transform="rotate(-20,115,360)"/>
+                    <!-- Höger arm -->
+                    <ellipse class="colorable" data-id="arm-r" cx="285" cy="360" rx="28" ry="20" fill="white" transform="rotate(20,285,360)"/>
+                    <!-- Klänning -->
+                    <ellipse class="colorable" data-id="dress" cx="200" cy="380" rx="75" ry="55" fill="white"/>
+                    <!-- Huvud -->
+                    <ellipse class="colorable" data-id="head" cx="200" cy="190" rx="130" ry="115" fill="white"/>
+                    <!-- Vänster öra -->
+                    <polygon class="colorable" data-id="ear-l" points="95,120 65,30 140,85" fill="white"/>
+                    <!-- Höger öra -->
+                    <polygon class="colorable" data-id="ear-r" points="305,120 335,30 260,85" fill="white"/>
+                    <!-- Rosett vänster del -->
+                    <ellipse class="colorable" data-id="bow-l" cx="280" cy="68" rx="28" ry="18" fill="white"/>
+                    <!-- Rosett höger del -->
+                    <ellipse class="colorable" data-id="bow-r" cx="330" cy="68" rx="28" ry="18" fill="white"/>
+                    <!-- Rosett mitt -->
+                    <circle class="colorable" data-id="bow-c" cx="305" cy="68" r="10" fill="white"/>
+                    <!-- Ögon -->
+                    <ellipse cx="170" cy="185" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="230" cy="185" rx="10" ry="12" fill="#333"/>
+                    <!-- Näsa -->
+                    <ellipse class="colorable" data-id="nose" cx="200" cy="210" rx="8" ry="7" fill="white"/>
+                    <!-- Morrhår -->
+                    <line x1="60" y1="190" x2="145" y2="200" stroke="#333" stroke-width="2"/>
+                    <line x1="55" y1="210" x2="145" y2="210" stroke="#333" stroke-width="2"/>
+                    <line x1="60" y1="230" x2="145" y2="220" stroke="#333" stroke-width="2"/>
+                    <line x1="340" y1="190" x2="255" y2="200" stroke="#333" stroke-width="2"/>
+                    <line x1="345" y1="210" x2="255" y2="210" stroke="#333" stroke-width="2"/>
+                    <line x1="340" y1="230" x2="255" y2="220" stroke="#333" stroke-width="2"/>
+                </svg>`,
+
+            melody: `
+                <svg viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Kropp -->
+                    <ellipse class="colorable" data-id="body" cx="200" cy="380" rx="80" ry="60" fill="white"/>
+                    <!-- Huvud -->
+                    <ellipse class="colorable" data-id="head" cx="200" cy="200" rx="110" ry="105" fill="white"/>
+                    <!-- Huva -->
+                    <path class="colorable" data-id="hood" d="M 90 200 Q 90 80 200 70 Q 310 80 310 200" fill="white"/>
+                    <!-- Vänster öra -->
+                    <ellipse class="colorable" data-id="ear-l" cx="120" cy="90" rx="30" ry="60" fill="white" transform="rotate(-15,120,90)"/>
+                    <!-- Höger öra -->
+                    <ellipse class="colorable" data-id="ear-r" cx="280" cy="90" rx="30" ry="60" fill="white" transform="rotate(15,280,90)"/>
+                    <!-- Rosett -->
+                    <ellipse class="colorable" data-id="bow-l" cx="95" cy="135" rx="25" ry="16" fill="white" transform="rotate(-20,95,135)"/>
+                    <ellipse class="colorable" data-id="bow-r" cx="95" cy="175" rx="25" ry="16" fill="white" transform="rotate(20,95,175)"/>
+                    <circle class="colorable" data-id="bow-c" cx="98" cy="155" r="10" fill="white"/>
+                    <!-- Ögon -->
+                    <ellipse cx="175" cy="210" rx="9" ry="11" fill="#333"/>
+                    <ellipse cx="235" cy="210" rx="9" ry="11" fill="#333"/>
+                    <!-- Näsa -->
+                    <ellipse class="colorable" data-id="nose" cx="205" cy="235" rx="6" ry="5" fill="white"/>
+                    <!-- Mun -->
+                    <path d="M 192 248 Q 205 260 218 248" stroke="#333" stroke-width="2" fill="none"/>
+                    <!-- Klänning / krage -->
+                    <path class="colorable" data-id="dress" d="M 145 320 Q 200 310 255 320 L 260 400 Q 200 410 140 400 Z" fill="white"/>
+                </svg>`,
+
+            cinnamoroll: `
+                <svg viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Kropp -->
+                    <ellipse class="colorable" data-id="body" cx="200" cy="350" rx="95" ry="80" fill="white"/>
+                    <!-- Svans -->
+                    <path class="colorable" data-id="tail" d="M 290 340 Q 340 310 330 280 Q 320 250 300 270" stroke="#333" stroke-width="2" fill="white"/>
+                    <!-- Huvud -->
+                    <ellipse class="colorable" data-id="head" cx="200" cy="185" rx="120" ry="100" fill="white"/>
+                    <!-- Vänster öra -->
+                    <ellipse class="colorable" data-id="ear-l" cx="110" cy="105" rx="35" ry="55" fill="white" transform="rotate(-20,110,105)"/>
+                    <!-- Höger öra -->
+                    <ellipse class="colorable" data-id="ear-r" cx="290" cy="105" rx="35" ry="55" fill="white" transform="rotate(20,290,105)"/>
+                    <!-- Lock på huvudet -->
+                    <path class="colorable" data-id="curl" d="M 185 90 Q 175 60 195 55 Q 215 50 205 80" fill="white" stroke="#333" stroke-width="2"/>
+                    <!-- Ögon -->
+                    <ellipse cx="165" cy="185" rx="10" ry="12" fill="#333"/>
+                    <ellipse cx="235" cy="185" rx="10" ry="12" fill="#333"/>
+                    <!-- Kinder -->
+                    <ellipse class="colorable" data-id="cheek-l" cx="135" cy="210" rx="18" ry="12" fill="white"/>
+                    <ellipse class="colorable" data-id="cheek-r" cx="265" cy="210" rx="18" ry="12" fill="white"/>
+                    <!-- Näsa -->
+                    <ellipse class="colorable" data-id="nose" cx="200" cy="205" rx="6" ry="5" fill="white"/>
+                    <!-- Mun -->
+                    <path d="M 188 220 Q 200 232 212 220" stroke="#333" stroke-width="2" fill="none"/>
+                    <!-- Tassar -->
+                    <ellipse class="colorable" data-id="paw-l" cx="135" cy="390" rx="25" ry="18" fill="white"/>
+                    <ellipse class="colorable" data-id="paw-r" cx="265" cy="390" rx="25" ry="18" fill="white"/>
+                </svg>`,
+
+            cupcake: `
+                <svg viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Muffinsform -->
+                    <path class="colorable" data-id="wrapper" d="M 100 280 L 120 420 L 280 420 L 300 280 Z" fill="white"/>
+                    <!-- Ränder på form -->
+                    <path class="colorable" data-id="stripe1" d="M 130 280 L 140 420" stroke="#ddd" stroke-width="2" fill="none" style="pointer-events:none"/>
+                    <path class="colorable" data-id="stripe2" d="M 200 280 L 200 420" stroke="#ddd" stroke-width="2" fill="none" style="pointer-events:none"/>
+                    <path class="colorable" data-id="stripe3" d="M 270 280 L 260 420" stroke="#ddd" stroke-width="2" fill="none" style="pointer-events:none"/>
+                    <!-- Frosting -->
+                    <path class="colorable" data-id="frosting" d="M 80 280 Q 100 240 130 270 Q 160 230 200 260 Q 240 230 270 270 Q 300 240 320 280 Z" fill="white"/>
+                    <!-- Topping -->
+                    <circle class="colorable" data-id="top1" cx="150" cy="255" r="12" fill="white"/>
+                    <circle class="colorable" data-id="top2" cx="200" cy="240" r="12" fill="white"/>
+                    <circle class="colorable" data-id="top3" cx="250" cy="255" r="12" fill="white"/>
+                    <!-- Körsbär -->
+                    <line x1="200" y1="240" x2="200" y2="170" stroke="#333" stroke-width="3"/>
+                    <circle class="colorable" data-id="cherry" cx="200" cy="155" rx="25" ry="25" r="25" fill="white"/>
+                    <path d="M 200 135 Q 215 120 225 130" stroke="#333" stroke-width="2" fill="none"/>
+                    <!-- Ögon (kawaii) -->
+                    <ellipse cx="170" cy="310" rx="7" ry="9" fill="#333"/>
+                    <ellipse cx="230" cy="310" rx="7" ry="9" fill="#333"/>
+                    <!-- Kinder -->
+                    <ellipse class="colorable" data-id="blush-l" cx="145" cy="325" rx="14" ry="9" fill="white"/>
+                    <ellipse class="colorable" data-id="blush-r" cx="255" cy="325" rx="14" ry="9" fill="white"/>
+                    <!-- Mun -->
+                    <path d="M 185 335 Q 200 350 215 335" stroke="#333" stroke-width="2" fill="none"/>
+                    <!-- Rosett -->
+                    <ellipse class="colorable" data-id="bow-l" cx="115" cy="280" rx="20" ry="14" fill="white"/>
+                    <ellipse class="colorable" data-id="bow-r" cx="115" cy="310" rx="20" ry="14" fill="white"/>
+                    <circle class="colorable" data-id="bow-c" cx="115" cy="295" r="8" fill="white"/>
+                </svg>`,
+
+            star: `
+                <svg viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Stjärna -->
+                    <polygon class="colorable" data-id="star-body" points="200,40 235,150 355,150 258,220 290,335 200,265 110,335 142,220 45,150 165,150" fill="white"/>
+                    <!-- Inre stjärna -->
+                    <polygon class="colorable" data-id="star-inner" points="200,100 218,165 290,165 232,205 252,275 200,238 148,275 168,205 110,165 182,165" fill="white"/>
+                    <!-- Ögon -->
+                    <ellipse cx="175" cy="190" rx="8" ry="10" fill="#333"/>
+                    <ellipse cx="225" cy="190" rx="8" ry="10" fill="#333"/>
+                    <!-- Kinder -->
+                    <ellipse class="colorable" data-id="cheek-l" cx="155" cy="210" rx="14" ry="9" fill="white"/>
+                    <ellipse class="colorable" data-id="cheek-r" cx="245" cy="210" rx="14" ry="9" fill="white"/>
+                    <!-- Mun -->
+                    <path d="M 188 222 Q 200 235 212 222" stroke="#333" stroke-width="2" fill="none"/>
+                    <!-- Liten rosett -->
+                    <ellipse class="colorable" data-id="bow-l" cx="248" cy="130" rx="16" ry="10" fill="white" transform="rotate(-10,248,130)"/>
+                    <ellipse class="colorable" data-id="bow-r" cx="275" cy="140" rx="16" ry="10" fill="white" transform="rotate(-10,275,140)"/>
+                    <circle class="colorable" data-id="bow-c" cx="261" cy="136" r="6" fill="white"/>
+                    <!-- Gnistror -->
+                    <circle class="colorable" data-id="spark1" cx="60" cy="80" r="10" fill="white"/>
+                    <circle class="colorable" data-id="spark2" cx="340" cy="90" r="8" fill="white"/>
+                    <circle class="colorable" data-id="spark3" cx="50" cy="350" r="12" fill="white"/>
+                    <circle class="colorable" data-id="spark4" cx="350" cy="340" r="9" fill="white"/>
+                    <circle class="colorable" data-id="spark5" cx="100" cy="400" r="7" fill="white"/>
+                    <circle class="colorable" data-id="spark6" cx="300" cy="400" r="11" fill="white"/>
+                </svg>`
+        };
+
+        let currentImage = 'kitty';
+        let colorHistory = {};
+
+        function loadImage(name, btn) {
+            if (btn) {
+                document.querySelectorAll('.image-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            currentImage = name;
+
+            // Spara nuvarande färger
+            saveColors();
+
+            const area = document.getElementById('canvasArea');
+            area.innerHTML = images[name];
+
+            // Återställ sparade färger
+            if (colorHistory[name]) {
+                Object.entries(colorHistory[name]).forEach(([id, color]) => {
+                    const el = area.querySelector(`[data-id="${id}"]`);
+                    if (el) el.setAttribute('fill', color);
+                });
+            }
+
+            // Klickhändelser
+            area.querySelectorAll('.colorable').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    el.setAttribute('fill', currentColor);
+                    spawnHeart(e);
+                });
+            });
+        }
+
+        function saveColors() {
+            const area = document.getElementById('canvasArea');
+            const parts = area.querySelectorAll('.colorable');
+            if (parts.length === 0) return;
+            colorHistory[currentImage] = {};
+            parts.forEach(el => {
+                const id = el.getAttribute('data-id');
+                const fill = el.getAttribute('fill');
+                if (id && fill !== 'white') {
+                    colorHistory[currentImage][id] = fill;
+                }
+            });
+        }
+
+        function clearAll() {
+            delete colorHistory[currentImage];
+            const area = document.getElementById('canvasArea');
+            area.querySelectorAll('.colorable').forEach(el => {
+                el.setAttribute('fill', 'white');
+            });
+        }
+
+        function saveImage() {
+            const svg = document.querySelector('#canvasArea svg');
+            if (!svg) return;
+
+            const clone = svg.cloneNode(true);
+            clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            const svgData = new XMLSerializer().serializeToString(clone);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 800;
+            canvas.height = 900;
+            const ctx = canvas.getContext('2d');
+
+            const img = new Image();
+            img.onload = function () {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 800, 900);
+                ctx.drawImage(img, 0, 0, 800, 900);
+                const link = document.createElement('a');
+                link.download = `hello-kitty-${currentImage}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+
+        function spawnHeart(e) {
+            const emojis = ['💗', '✨', '🎨', '🩷'];
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            heart.style.left = e.clientX + 'px';
+            heart.style.top = e.clientY + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1500);
+        }
+
+        // Ladda första bilden
+        loadImage('kitty', null);
+    </script>
+</body>
+</html>

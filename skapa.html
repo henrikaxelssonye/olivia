@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skapa din egen Hello Kitty!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffe0f0, #fff0f5, #ffe8f8);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #e75480;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #f4a0c0;
+            margin-bottom: 20px;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Kitty-visning */
+        .kitty-display {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            border: 3px solid #ffb6c1;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 320px;
+        }
+
+        .kitty-canvas {
+            width: 280px;
+            height: 320px;
+            position: relative;
+        }
+
+        .kitty-name-input {
+            margin-top: 15px;
+            text-align: center;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #e75480;
+            border: 2px dashed #ffb6c1;
+            border-radius: 15px;
+            padding: 8px 20px;
+            background: #fff0f5;
+            outline: none;
+            width: 250px;
+        }
+
+        .kitty-name-input::placeholder { color: #f4a0c0; }
+        .kitty-name-input:focus { border-color: #ff69b4; }
+
+        /* Kontrollpanel */
+        .controls {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            border: 3px solid #ffb6c1;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            flex: 1;
+            min-width: 300px;
+            max-width: 450px;
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+        }
+
+        .control-section h3 {
+            color: #e75480;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .color-options, .style-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .color-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid #eee;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-btn:hover, .color-btn.active {
+            transform: scale(1.15);
+            border-color: #ff69b4;
+            box-shadow: 0 2px 10px rgba(255, 105, 180, 0.4);
+        }
+
+        .style-btn {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            border: 2px solid #ffb6c1;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.9em;
+            color: #d63384;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .style-btn:hover, .style-btn.active {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border-color: #ff1493;
+        }
+
+        /* Knappar */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 25px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            color: #e75480;
+            border: 2px solid #ffb6c1;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #f4a0c0;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover { color: #e75480; }
+
+        /* SVG Hello Kitty */
+        svg text {
+            font-family: 'Quicksand', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="bow" style="text-align:center;font-size:50px;margin-bottom:5px;animation:bounce 2s ease-in-out infinite;">🎀</div>
+    <h1>Skapa din egen Hello Kitty!</h1>
+    <p class="subtitle">Välj rosett, kläder och färger</p>
+
+    <div class="main-layout">
+        <!-- Kitty visning -->
+        <div class="kitty-display">
+            <div class="kitty-canvas">
+                <svg viewBox="0 0 280 320" xmlns="http://www.w3.org/2000/svg" id="kittySvg">
+                    <!-- Kropp / klänning -->
+                    <ellipse id="body" cx="140" cy="270" rx="65" ry="50" fill="#ff6b8a" />
+
+                    <!-- Klänningsdekoration -->
+                    <g id="dressDecor"></g>
+
+                    <!-- Huvud -->
+                    <ellipse id="head" cx="140" cy="150" rx="95" ry="85" fill="white" stroke="#333" stroke-width="2"/>
+
+                    <!-- Vänster öra -->
+                    <polygon id="earLeft" points="65,90 45,30 95,65" fill="white" stroke="#333" stroke-width="2"/>
+                    <!-- Höger öra -->
+                    <polygon id="earRight" points="215,90 235,30 185,65" fill="white" stroke="#333" stroke-width="2"/>
+
+                    <!-- Whiskers vänster -->
+                    <line x1="40" y1="150" x2="95" y2="155" stroke="#333" stroke-width="1.5"/>
+                    <line x1="38" y1="165" x2="95" y2="165" stroke="#333" stroke-width="1.5"/>
+                    <line x1="40" y1="180" x2="95" y2="175" stroke="#333" stroke-width="1.5"/>
+
+                    <!-- Whiskers höger -->
+                    <line x1="240" y1="150" x2="185" y2="155" stroke="#333" stroke-width="1.5"/>
+                    <line x1="242" y1="165" x2="185" y2="165" stroke="#333" stroke-width="1.5"/>
+                    <line x1="240" y1="180" x2="185" y2="175" stroke="#333" stroke-width="1.5"/>
+
+                    <!-- Ögon -->
+                    <ellipse cx="115" cy="145" rx="7" ry="8" fill="#333"/>
+                    <ellipse cx="165" cy="145" rx="7" ry="8" fill="#333"/>
+
+                    <!-- Näsa -->
+                    <ellipse id="nose" cx="140" cy="165" rx="6" ry="5" fill="#f5c542"/>
+
+                    <!-- Rosett -->
+                    <g id="bow" transform="translate(190, 55)">
+                        <!-- Standard rosett -->
+                        <ellipse cx="-15" cy="0" rx="18" ry="12" fill="#ff1744" stroke="#333" stroke-width="1.5"/>
+                        <ellipse cx="15" cy="0" rx="18" ry="12" fill="#ff1744" stroke="#333" stroke-width="1.5"/>
+                        <circle cx="0" cy="0" r="6" fill="#ff1744" stroke="#333" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Accessoar (glasögon, blomma etc) -->
+                    <g id="accessory"></g>
+
+                    <!-- Armar -->
+                    <ellipse cx="80" cy="265" rx="18" ry="14" fill="white" stroke="#333" stroke-width="1.5" transform="rotate(-20, 80, 265)"/>
+                    <ellipse cx="200" cy="265" rx="18" ry="14" fill="white" stroke="#333" stroke-width="1.5" transform="rotate(20, 200, 265)"/>
+
+                    <!-- Hållning i hand -->
+                    <g id="holdItem"></g>
+                </svg>
+            </div>
+            <input type="text" class="kitty-name-input" id="kittyName" placeholder="Ge henne ett namn..." maxlength="20">
+            <div class="action-buttons" style="margin-top: 15px;">
+                <button class="action-btn" onclick="randomize()">🎲 Slumpa!</button>
+                <button class="action-btn secondary" onclick="saveImage()">💾 Spara bild</button>
+            </div>
+        </div>
+
+        <!-- Kontroller -->
+        <div class="controls">
+            <div class="control-section">
+                <h3>🎀 Rosettfärg</h3>
+                <div class="color-options" id="bowColors">
+                    <button class="color-btn active" style="background:#ff1744" onclick="setBowColor('#ff1744', this)" title="Röd"></button>
+                    <button class="color-btn" style="background:#ff69b4" onclick="setBowColor('#ff69b4', this)" title="Rosa"></button>
+                    <button class="color-btn" style="background:#e040fb" onclick="setBowColor('#e040fb', this)" title="Lila"></button>
+                    <button class="color-btn" style="background:#448aff" onclick="setBowColor('#448aff', this)" title="Blå"></button>
+                    <button class="color-btn" style="background:#69f0ae" onclick="setBowColor('#69f0ae', this)" title="Grön"></button>
+                    <button class="color-btn" style="background:#ffd740" onclick="setBowColor('#ffd740', this)" title="Gul"></button>
+                    <button class="color-btn" style="background:#ff6e40" onclick="setBowColor('#ff6e40', this)" title="Orange"></button>
+                    <button class="color-btn" style="background:white;border-color:#ccc" onclick="setBowColor('white', this)" title="Vit"></button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>🎀 Rosettform</h3>
+                <div class="style-options">
+                    <button class="style-btn active" onclick="setBowStyle('classic', this)">Klassisk</button>
+                    <button class="style-btn" onclick="setBowStyle('big', this)">Stor</button>
+                    <button class="style-btn" onclick="setBowStyle('flower', this)">Blomma</button>
+                    <button class="style-btn" onclick="setBowStyle('crown', this)">Krona</button>
+                    <button class="style-btn" onclick="setBowStyle('star', this)">Stjärna</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>👗 Klänningsfärg</h3>
+                <div class="color-options" id="dressColors">
+                    <button class="color-btn active" style="background:#ff6b8a" onclick="setDressColor('#ff6b8a', this)" title="Rosa"></button>
+                    <button class="color-btn" style="background:#ff1744" onclick="setDressColor('#ff1744', this)" title="Röd"></button>
+                    <button class="color-btn" style="background:#e040fb" onclick="setDressColor('#e040fb', this)" title="Lila"></button>
+                    <button class="color-btn" style="background:#448aff" onclick="setDressColor('#448aff', this)" title="Blå"></button>
+                    <button class="color-btn" style="background:#69f0ae" onclick="setDressColor('#69f0ae', this)" title="Grön"></button>
+                    <button class="color-btn" style="background:#ffd740" onclick="setDressColor('#ffd740', this)" title="Gul"></button>
+                    <button class="color-btn" style="background:#90a4ae" onclick="setDressColor('#90a4ae', this)" title="Grå"></button>
+                    <button class="color-btn" style="background:#333" onclick="setDressColor('#333', this)" title="Svart"></button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>👗 Klänningsstil</h3>
+                <div class="style-options">
+                    <button class="style-btn active" onclick="setDressStyle('plain', this)">Enkel</button>
+                    <button class="style-btn" onclick="setDressStyle('dots', this)">Prickar</button>
+                    <button class="style-btn" onclick="setDressStyle('stripes', this)">Ränder</button>
+                    <button class="style-btn" onclick="setDressStyle('hearts', this)">Hjärtan</button>
+                    <button class="style-btn" onclick="setDressStyle('stars', this)">Stjärnor</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>✨ Accessoar</h3>
+                <div class="style-options">
+                    <button class="style-btn active" onclick="setAccessory('none', this)">Ingen</button>
+                    <button class="style-btn" onclick="setAccessory('glasses', this)">Glasögon</button>
+                    <button class="style-btn" onclick="setAccessory('blush', this)">Rouge</button>
+                    <button class="style-btn" onclick="setAccessory('necklace', this)">Halsband</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>🌸 Håller i</h3>
+                <div class="style-options">
+                    <button class="style-btn active" onclick="setHoldItem('none', this)">Inget</button>
+                    <button class="style-btn" onclick="setHoldItem('flower', this)">Blomma</button>
+                    <button class="style-btn" onclick="setHoldItem('heart', this)">Hjärta</button>
+                    <button class="style-btn" onclick="setHoldItem('star', this)">Stjärna</button>
+                    <button class="style-btn" onclick="setHoldItem('cookie', this)">Kaka</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align:center;margin-top:25px;display:flex;justify-content:center;gap:20px;flex-wrap:wrap;">
+        <a href="index.html" class="back-link" style="margin:0;">← Tillbaka till quizet</a>
+        <a href="memory.html" class="back-link" style="margin:0;">🃏 Spela Memory</a>
+        <a href="farglagg.html" class="back-link" style="margin:0;">🖌️ Färgläggning</a>
+        <a href="rita.html" class="back-link" style="margin:0;">✏️ Lär dig rita</a>
+        <a href="recept.html" class="back-link" style="margin:0;">👩‍🍳 Recept</a>
+    </div>
+
+    <script>
+        let currentBowColor = '#ff1744';
+        let currentBowStyle = 'classic';
+        let currentDressColor = '#ff6b8a';
+        let currentDressStyle = 'plain';
+        let currentAccessory = 'none';
+        let currentHoldItem = 'none';
+
+        function setActive(container, btn) {
+            const parent = btn.closest('.color-options, .style-options');
+            parent.querySelectorAll('.color-btn, .style-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // ---- Rosett ----
+        function setBowColor(color, btn) {
+            currentBowColor = color;
+            setActive('bowColors', btn);
+            updateBow();
+        }
+
+        function setBowStyle(style, btn) {
+            currentBowStyle = style;
+            setActive('bowStyles', btn);
+            updateBow();
+        }
+
+        function updateBow() {
+            const bow = document.getElementById('bow');
+            const c = currentBowColor;
+            let html = '';
+            switch (currentBowStyle) {
+                case 'classic':
+                    html = `
+                        <ellipse cx="-15" cy="0" rx="18" ry="12" fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <ellipse cx="15" cy="0" rx="18" ry="12" fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <circle cx="0" cy="0" r="6" fill="${c}" stroke="#333" stroke-width="1.5"/>`;
+                    break;
+                case 'big':
+                    html = `
+                        <ellipse cx="-20" cy="0" rx="25" ry="16" fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <ellipse cx="20" cy="0" rx="25" ry="16" fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <circle cx="0" cy="0" r="8" fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <ellipse cx="-18" cy="0" rx="8" ry="4" fill="white" opacity="0.3"/>
+                        <ellipse cx="18" cy="0" rx="8" ry="4" fill="white" opacity="0.3"/>`;
+                    break;
+                case 'flower':
+                    html = `
+                        <circle cx="0" cy="-12" r="10" fill="${c}" stroke="#333" stroke-width="1.2"/>
+                        <circle cx="11" cy="-4" r="10" fill="${c}" stroke="#333" stroke-width="1.2"/>
+                        <circle cx="7" cy="9" r="10" fill="${c}" stroke="#333" stroke-width="1.2"/>
+                        <circle cx="-7" cy="9" r="10" fill="${c}" stroke="#333" stroke-width="1.2"/>
+                        <circle cx="-11" cy="-4" r="10" fill="${c}" stroke="#333" stroke-width="1.2"/>
+                        <circle cx="0" cy="0" r="7" fill="#ffd740" stroke="#333" stroke-width="1.2"/>`;
+                    break;
+                case 'crown':
+                    html = `
+                        <polygon points="-25,8 -20,-10 -10,2 0,-18 10,2 20,-10 25,8" fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <rect x="-25" y="8" width="50" height="8" rx="2" fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <circle cx="-10" cy="-2" r="3" fill="#ffd740"/>
+                        <circle cx="0" cy="-10" r="3" fill="#ffd740"/>
+                        <circle cx="10" cy="-2" r="3" fill="#ffd740"/>`;
+                    break;
+                case 'star':
+                    html = `
+                        <polygon points="0,-25 6,-8 24,-8 10,3 15,20 0,10 -15,20 -10,3 -24,-8 -6,-8"
+                            fill="${c}" stroke="#333" stroke-width="1.5"/>
+                        <circle cx="0" cy="0" r="5" fill="white" opacity="0.4"/>`;
+                    break;
+            }
+            bow.innerHTML = html;
+        }
+
+        // ---- Klänning ----
+        function setDressColor(color, btn) {
+            currentDressColor = color;
+            setActive('dressColors', btn);
+            updateDress();
+        }
+
+        function setDressStyle(style, btn) {
+            currentDressStyle = style;
+            setActive('dressStyles', btn);
+            updateDress();
+        }
+
+        function updateDress() {
+            document.getElementById('body').setAttribute('fill', currentDressColor);
+            const decor = document.getElementById('dressDecor');
+            let html = '';
+            const lighter = 'white';
+            switch (currentDressStyle) {
+                case 'plain':
+                    html = '';
+                    break;
+                case 'dots':
+                    html = `
+                        <circle cx="120" cy="260" r="4" fill="${lighter}" opacity="0.5"/>
+                        <circle cx="140" cy="250" r="4" fill="${lighter}" opacity="0.5"/>
+                        <circle cx="160" cy="260" r="4" fill="${lighter}" opacity="0.5"/>
+                        <circle cx="130" cy="278" r="4" fill="${lighter}" opacity="0.5"/>
+                        <circle cx="150" cy="278" r="4" fill="${lighter}" opacity="0.5"/>
+                        <circle cx="110" cy="272" r="3" fill="${lighter}" opacity="0.5"/>
+                        <circle cx="170" cy="272" r="3" fill="${lighter}" opacity="0.5"/>`;
+                    break;
+                case 'stripes':
+                    html = `
+                        <line x1="95" y1="260" x2="185" y2="260" stroke="${lighter}" stroke-width="3" opacity="0.4"/>
+                        <line x1="85" y1="272" x2="195" y2="272" stroke="${lighter}" stroke-width="3" opacity="0.4"/>
+                        <line x1="80" y1="284" x2="200" y2="284" stroke="${lighter}" stroke-width="3" opacity="0.4"/>`;
+                    break;
+                case 'hearts':
+                    html = `
+                        <text x="120" y="265" font-size="14" fill="${lighter}" opacity="0.6">♥</text>
+                        <text x="145" y="258" font-size="14" fill="${lighter}" opacity="0.6">♥</text>
+                        <text x="132" y="282" font-size="12" fill="${lighter}" opacity="0.6">♥</text>
+                        <text x="155" y="278" font-size="12" fill="${lighter}" opacity="0.6">♥</text>`;
+                    break;
+                case 'stars':
+                    html = `
+                        <text x="118" y="265" font-size="13" fill="${lighter}" opacity="0.6">★</text>
+                        <text x="148" y="255" font-size="11" fill="${lighter}" opacity="0.6">★</text>
+                        <text x="130" y="282" font-size="10" fill="${lighter}" opacity="0.6">★</text>
+                        <text x="158" y="275" font-size="13" fill="${lighter}" opacity="0.6">★</text>`;
+                    break;
+            }
+            decor.innerHTML = html;
+        }
+
+        // ---- Accessoar ----
+        function setAccessory(type, btn) {
+            currentAccessory = type;
+            setActive('acc', btn);
+            updateAccessory();
+        }
+
+        function updateAccessory() {
+            const acc = document.getElementById('accessory');
+            let html = '';
+            switch (currentAccessory) {
+                case 'none':
+                    break;
+                case 'glasses':
+                    html = `
+                        <circle cx="115" cy="145" r="15" fill="none" stroke="#555" stroke-width="2.5"/>
+                        <circle cx="165" cy="145" r="15" fill="none" stroke="#555" stroke-width="2.5"/>
+                        <line x1="130" y1="145" x2="150" y2="145" stroke="#555" stroke-width="2.5"/>
+                        <line x1="100" y1="143" x2="80" y2="138" stroke="#555" stroke-width="2"/>
+                        <line x1="180" y1="143" x2="200" y2="138" stroke="#555" stroke-width="2"/>`;
+                    break;
+                case 'blush':
+                    html = `
+                        <ellipse cx="95" cy="170" rx="12" ry="8" fill="#ffb6c1" opacity="0.6"/>
+                        <ellipse cx="185" cy="170" rx="12" ry="8" fill="#ffb6c1" opacity="0.6"/>`;
+                    break;
+                case 'necklace':
+                    html = `
+                        <path d="M 105 215 Q 140 240 175 215" fill="none" stroke="#ffd740" stroke-width="2.5"/>
+                        <circle cx="140" cy="235" r="6" fill="#ffd740" stroke="#e6b800" stroke-width="1"/>
+                        <circle cx="140" cy="235" r="3" fill="#fff" opacity="0.5"/>`;
+                    break;
+            }
+            acc.innerHTML = html;
+        }
+
+        // ---- Håller i ----
+        function setHoldItem(type, btn) {
+            currentHoldItem = type;
+            setActive('hold', btn);
+            updateHoldItem();
+        }
+
+        function updateHoldItem() {
+            const hold = document.getElementById('holdItem');
+            let html = '';
+            switch (currentHoldItem) {
+                case 'none':
+                    break;
+                case 'flower':
+                    html = `
+                        <line x1="210" y1="258" x2="225" y2="230" stroke="#4caf50" stroke-width="2.5"/>
+                        <circle cx="225" cy="218" r="6" fill="#ff69b4"/>
+                        <circle cx="218" cy="224" r="6" fill="#ff69b4"/>
+                        <circle cx="232" cy="224" r="6" fill="#ff69b4"/>
+                        <circle cx="220" cy="214" r="6" fill="#ff69b4"/>
+                        <circle cx="230" cy="214" r="6" fill="#ff69b4"/>
+                        <circle cx="225" cy="219" r="4" fill="#ffd740"/>`;
+                    break;
+                case 'heart':
+                    html = `
+                        <g transform="translate(220, 240)">
+                            <path d="M 0 8 C 0 -5 -15 -10 -15 0 C -15 8 0 20 0 20 C 0 20 15 8 15 0 C 15 -10 0 -5 0 8 Z" fill="#ff1744" stroke="#c41234" stroke-width="1"/>
+                        </g>`;
+                    break;
+                case 'star':
+                    html = `
+                        <polygon points="222,225 226,237 238,237 228,244 232,256 222,248 212,256 216,244 206,237 218,237"
+                            fill="#ffd740" stroke="#e6b800" stroke-width="1"/>`;
+                    break;
+                case 'cookie':
+                    html = `
+                        <circle cx="222" cy="245" r="14" fill="#d4a057" stroke="#b8863a" stroke-width="1.5"/>
+                        <circle cx="217" cy="240" r="2.5" fill="#6d4c21"/>
+                        <circle cx="227" cy="242" r="2" fill="#6d4c21"/>
+                        <circle cx="220" cy="250" r="2" fill="#6d4c21"/>
+                        <circle cx="228" cy="250" r="2.5" fill="#6d4c21"/>`;
+                    break;
+            }
+            hold.innerHTML = html;
+        }
+
+        // ---- Slumpa ----
+        function randomize() {
+            const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+            // Slumpa rosettfärg
+            const bowBtns = document.querySelectorAll('#bowColors .color-btn');
+            const rBow = pick([...bowBtns]);
+            rBow.click();
+
+            // Slumpa rosettform
+            const bowStyleBtns = document.querySelectorAll('.control-section:nth-child(2) .style-btn');
+            pick([...bowStyleBtns]).click();
+
+            // Slumpa klänningsfärg
+            const dressBtns = document.querySelectorAll('#dressColors .color-btn');
+            pick([...dressBtns]).click();
+
+            // Slumpa klänningsstil
+            const dressStyleBtns = document.querySelectorAll('.control-section:nth-child(4) .style-btn');
+            pick([...dressStyleBtns]).click();
+
+            // Slumpa accessoar
+            const accBtns = document.querySelectorAll('.control-section:nth-child(5) .style-btn');
+            pick([...accBtns]).click();
+
+            // Slumpa hållobjekt
+            const holdBtns = document.querySelectorAll('.control-section:nth-child(6) .style-btn');
+            pick([...holdBtns]).click();
+
+            // Slumpa namn
+            const names = ['Sparkle Kitty', 'Luna', 'Rosie', 'Daisy', 'Stella', 'Mimi', 'Lilly', 'Cherry', 'Coco', 'Honey', 'Pearl', 'Poppy'];
+            document.getElementById('kittyName').value = pick(names);
+        }
+
+        // ---- Spara bild ----
+        function saveImage() {
+            const svg = document.getElementById('kittySvg');
+            const name = document.getElementById('kittyName').value || 'Min Hello Kitty';
+
+            // Skapa en kopia av SVG med namn
+            const clone = svg.cloneNode(true);
+            const nameText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            nameText.setAttribute('x', '140');
+            nameText.setAttribute('y', '315');
+            nameText.setAttribute('text-anchor', 'middle');
+            nameText.setAttribute('font-size', '16');
+            nameText.setAttribute('font-weight', '700');
+            nameText.setAttribute('fill', '#e75480');
+            nameText.setAttribute('font-family', 'Quicksand, sans-serif');
+            nameText.textContent = name;
+            clone.appendChild(nameText);
+
+            const svgData = new XMLSerializer().serializeToString(clone);
+            const canvas = document.createElement('canvas');
+            canvas.width = 560;
+            canvas.height = 640;
+            const ctx = canvas.getContext('2d');
+
+            const img = new Image();
+            img.onload = function () {
+                ctx.fillStyle = '#fff0f5';
+                ctx.fillRect(0, 0, 560, 640);
+                ctx.drawImage(img, 0, 0, 560, 640);
+                const link = document.createElement('a');
+                link.download = `${name.replace(/\s+/g, '_')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            };
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+    </script>
+
+    <style>
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</body>
+</html>

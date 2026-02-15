@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vilken Hello Kitty-karaktär är du?</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffe0f0, #fff0f5, #ffe8f8);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            border: 3px solid #ffb6c1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, #fff0f5 60%, transparent 61%);
+            opacity: 0.5;
+        }
+
+        .bow {
+            text-align: center;
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #e75480;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #f4a0c0;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+
+        .question-counter {
+            text-align: center;
+            color: #f4a0c0;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #fff0f5;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff69b4, #ff1493);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .question {
+            font-size: 1.2em;
+            color: #d63384;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            background: linear-gradient(135deg, #fff0f5, #ffe8f0);
+            border: 2px solid #ffb6c1;
+            border-radius: 15px;
+            padding: 15px 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1em;
+            color: #d63384;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .answer-btn:hover {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border-color: #ff1493;
+            transform: scale(1.03);
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3);
+        }
+
+        /* Resultat */
+        .result {
+            text-align: center;
+            display: none;
+        }
+
+        .result-emoji {
+            font-size: 80px;
+            margin-bottom: 15px;
+            animation: pop 0.6s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .result-name {
+            font-size: 1.8em;
+            color: #e75480;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .result-desc {
+            color: #888;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 20, 147, 0.4);
+        }
+
+        .hearts {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .heart {
+            position: fixed;
+            animation: float-up 2s ease-out forwards;
+            pointer-events: none;
+            font-size: 20px;
+        }
+
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-200px) scale(0.5); }
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 18px 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 5px 25px rgba(255, 20, 147, 0.4);
+        }
+
+        .decorations {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 1.5em;
+        }
+
+        .quiz-section {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Startskärm -->
+        <div class="start-screen" id="startScreen">
+            <div class="bow">🎀</div>
+            <h1>Vilken Hello Kitty-karaktär är du?</h1>
+            <p class="subtitle">Svara på frågorna och ta reda på det!</p>
+            <div class="decorations">🌸 🩷 ⭐ 🩷 🌸</div>
+            <button class="start-btn" onclick="startQuiz()">Starta quizet!</button>
+        </div>
+
+        <!-- Quiz -->
+        <div class="quiz-section" id="quizSection">
+            <div class="question-counter" id="questionCounter"></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question" id="question"></div>
+            <div class="answers" id="answers"></div>
+        </div>
+
+        <!-- Resultat -->
+        <div class="result" id="result">
+            <div class="result-emoji" id="resultEmoji"></div>
+            <div class="result-name" id="resultName"></div>
+            <div class="result-desc" id="resultDesc"></div>
+            <button class="restart-btn" onclick="restartQuiz()">Gör om quizet! 🎀</button>
+            <a href="skapa.html" class="restart-btn" style="display:inline-block;text-decoration:none;margin-top:10px;background:linear-gradient(135deg,#fff0f5,#ffe8f0);color:#e75480;border:2px solid #ffb6c1;">🎨 Skapa din egen Hello Kitty!</a>
+        </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-family:'Quicksand',sans-serif;">
+        <a href="skapa.html" style="color:#f4a0c0;text-decoration:none;font-weight:600;">🎨 Skapa din egen Hello Kitty</a>
+        <a href="memory.html" style="color:#f4a0c0;text-decoration:none;font-weight:600;">🃏 Spela Memory</a>
+        <a href="farglagg.html" style="color:#f4a0c0;text-decoration:none;font-weight:600;">🖌️ Färgläggning</a>
+        <a href="rita.html" style="color:#f4a0c0;text-decoration:none;font-weight:600;">✏️ Lär dig rita</a>
+        <a href="recept.html" style="color:#f4a0c0;text-decoration:none;font-weight:600;">👩‍🍳 Recept</a>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Vad gör du helst en ledig dag?",
+                answers: [
+                    { text: "🍪 Bakar något gott", scores: { kitty: 2, melody: 1, cinnamoroll: 1, pompompurin: 0 } },
+                    { text: "🎵 Lyssnar på musik och dansar", scores: { kitty: 0, melody: 2, cinnamoroll: 1, pompompurin: 1 } },
+                    { text: "☁️ Drömmer och tar det lugnt", scores: { kitty: 1, melody: 0, cinnamoroll: 2, pompompurin: 1 } },
+                    { text: "🌳 Går ut på äventyr", scores: { kitty: 1, melody: 1, cinnamoroll: 0, pompompurin: 2 } }
+                ]
+            },
+            {
+                question: "Vilken färg gillar du mest?",
+                answers: [
+                    { text: "❤️ Röd", scores: { kitty: 2, melody: 0, cinnamoroll: 1, pompompurin: 0 } },
+                    { text: "💗 Rosa", scores: { kitty: 1, melody: 2, cinnamoroll: 0, pompompurin: 0 } },
+                    { text: "💙 Blå och vit", scores: { kitty: 0, melody: 0, cinnamoroll: 2, pompompurin: 1 } },
+                    { text: "💛 Gul", scores: { kitty: 0, melody: 1, cinnamoroll: 0, pompompurin: 2 } }
+                ]
+            },
+            {
+                question: "Hur är du med dina vänner?",
+                answers: [
+                    { text: "🤗 Jag är snäll och hjälpsam mot alla", scores: { kitty: 2, melody: 1, cinnamoroll: 1, pompompurin: 0 } },
+                    { text: "🎤 Jag gillar att vara i centrum", scores: { kitty: 0, melody: 2, cinnamoroll: 0, pompompurin: 1 } },
+                    { text: "😊 Jag är lite blyg men väldigt trogen", scores: { kitty: 1, melody: 0, cinnamoroll: 2, pompompurin: 1 } },
+                    { text: "😄 Jag är alltid glad och positiv", scores: { kitty: 1, melody: 1, cinnamoroll: 0, pompompurin: 2 } }
+                ]
+            },
+            {
+                question: "Vilket djur tycker du mest om?",
+                answers: [
+                    { text: "🐱 Katter så klart!", scores: { kitty: 2, melody: 0, cinnamoroll: 1, pompompurin: 0 } },
+                    { text: "🐰 Kaniner är sötast!", scores: { kitty: 0, melody: 2, cinnamoroll: 1, pompompurin: 0 } },
+                    { text: "🐶 Hundar är bäst!", scores: { kitty: 0, melody: 0, cinnamoroll: 2, pompompurin: 2 } },
+                    { text: "🦋 Jag gillar alla djur!", scores: { kitty: 1, melody: 1, cinnamoroll: 1, pompompurin: 1 } }
+                ]
+            },
+            {
+                question: "Vad vill du bli när du blir stor?",
+                answers: [
+                    { text: "👩‍🍳 Bagare eller kock", scores: { kitty: 2, melody: 0, cinnamoroll: 1, pompompurin: 1 } },
+                    { text: "🎤 Sångare eller artist", scores: { kitty: 0, melody: 2, cinnamoroll: 0, pompompurin: 1 } },
+                    { text: "✈️ Pilot eller äventyrare", scores: { kitty: 0, melody: 1, cinnamoroll: 2, pompompurin: 0 } },
+                    { text: "🌻 Jobba med djur eller natur", scores: { kitty: 1, melody: 0, cinnamoroll: 0, pompompurin: 2 } }
+                ]
+            },
+            {
+                question: "Vilken godis väljer du?",
+                answers: [
+                    { text: "🍎 Mammas äppelpaj", scores: { kitty: 2, melody: 1, cinnamoroll: 0, pompompurin: 0 } },
+                    { text: "🧁 En fin cupcake med rosa frosting", scores: { kitty: 0, melody: 2, cinnamoroll: 1, pompompurin: 0 } },
+                    { text: "🍩 Kanelbulle med grädde", scores: { kitty: 0, melody: 0, cinnamoroll: 2, pompompurin: 1 } },
+                    { text: "🍮 Pudding!", scores: { kitty: 1, melody: 0, cinnamoroll: 0, pompompurin: 2 } }
+                ]
+            },
+            {
+                question: "Hur skulle dina kompisar beskriva dig?",
+                answers: [
+                    { text: "💝 Omtänksam och gullig", scores: { kitty: 2, melody: 0, cinnamoroll: 1, pompompurin: 1 } },
+                    { text: "✨ Modig och rolig", scores: { kitty: 0, melody: 2, cinnamoroll: 0, pompompurin: 1 } },
+                    { text: "🌙 Lugn och drömmande", scores: { kitty: 1, melody: 0, cinnamoroll: 2, pompompurin: 0 } },
+                    { text: "☀️ Glad och energisk", scores: { kitty: 0, melody: 1, cinnamoroll: 0, pompompurin: 2 } }
+                ]
+            }
+        ];
+
+        const characters = {
+            kitty: {
+                name: "Hello Kitty",
+                emoji: "🐱🎀",
+                desc: "Du är som Hello Kitty! Du är snäll, omtänksam och älskar att baka. Du bryr dig om alla runt omkring dig och sprider glädje vart du än går. Din familj och dina vänner betyder allt för dig!"
+            },
+            melody: {
+                name: "My Melody",
+                emoji: "🐰💗",
+                desc: "Du är som My Melody! Du är glad, modig och älskar musik. Du har massor av energi och är alltid redo för nya äventyr. Du har en fantastisk stil och inspirerar alla runt dig!"
+            },
+            cinnamoroll: {
+                name: "Cinnamoroll",
+                emoji: "☁️🐶",
+                desc: "Du är som Cinnamoroll! Du är söt, drömmande och lite blyg. Du älskar att flyga bland molnen i fantasin och njuta av goda kanelbullar. Du är en trogen vän som alltid finns där!"
+            },
+            pompompurin: {
+                name: "Pompompurin",
+                emoji: "🐶💛",
+                desc: "Du är som Pompompurin! Du är glad, avslappnad och älskar äventyr. Du har alltid ett leende på läpparna och gillar att utforska nya platser. Du sprider solsken överallt!"
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = { kitty: 0, melody: 0, cinnamoroll: 0, pompompurin: 0 };
+
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizSection').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionCounter').textContent =
+                `Fråga ${currentQuestion + 1} av ${questions.length}`;
+            document.getElementById('progressFill').style.width =
+                `${((currentQuestion) / questions.length) * 100}%`;
+            document.getElementById('question').textContent = q.question;
+
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer.text;
+                btn.onclick = () => selectAnswer(index);
+                answersDiv.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(index) {
+            const answer = questions[currentQuestion].answers[index];
+            for (const [char, score] of Object.entries(answer.scores)) {
+                scores[char] += score;
+            }
+
+            spawnHearts();
+
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quizSection').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('progressFill').style.width = '100%';
+
+            const winner = Object.entries(scores).reduce((a, b) => a[1] > b[1] ? a : b)[0];
+            const character = characters[winner];
+
+            document.getElementById('resultEmoji').textContent = character.emoji;
+            document.getElementById('resultName').textContent = `Du är ${character.name}!`;
+            document.getElementById('resultDesc').textContent = character.desc;
+
+            // Extra hjärtan vid resultat
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => spawnHearts(), i * 300);
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            scores = { kitty: 0, melody: 0, cinnamoroll: 0, pompompurin: 0 };
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+
+        function spawnHearts() {
+            const hearts = ['💗', '💖', '🩷', '🎀', '✨', '⭐'];
+            for (let i = 0; i < 4; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * window.innerWidth + 'px';
+                heart.style.top = (Math.random() * 0.5 + 0.3) * window.innerHeight + 'px';
+                heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 2000);
+            }
+        }
+    </script>
+</body>
+</html>
